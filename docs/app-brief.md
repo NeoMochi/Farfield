@@ -67,25 +67,27 @@ A built-in fake sim (`FARFIELD_FAKE_SIM=1` or a toggle in Settings) that produce
 
 ## Screens for milestone 1
 
+A Home screen mockup is here: https://claude.ai/artifact/4XDXaSWTbWHhqYqq8PmULG
+
 The look is modelled on the Roblox game Flightworks: a dark, slightly translucent "glass" UI over a hangar backdrop, top navigation tabs, rounded panels, clear hierarchy. It should feel calm and modern, not cluttered or gamey.
 
 ### Global layout
 
-- **Top bar:** company name ("Farfield Airwork" as placeholder, editable later), small breadcrumb line above it (base name, hangar size, reputation), credits pill (for example `1,672 cr`).
+- **Top bar:** company name ("Farfield Airwork" as placeholder, editable later), small breadcrumb line above it (base name, hangar size, reputation), balance pill in real money (for example `£18,450`).
 - **Nav tabs:** Home · Jobs · Today · Fleet · Hangar · Shop · Pilot · Settings. Number keys 1–8 switch tabs.
 - **Connection badge** in a corner: green "X-Plane connected", amber "Fake sim", grey "Not connected".
 - **Backdrop:** a subtle dark gradient or hangar-style image for now; real hangar art later.
 
 ### Home (the only screen that must be fully laid out)
 
-- **Next job card** (bottom left): job title, client, tags (for example SURVEY, FEATURED), "You keep", distance, flight time, buttons "Fly this job" and "More jobs".
-- **Next goal card** (top right): for example "Get the 2-bay hangar", progress bar, short reward line, "See hangars" button.
+- **Next job card** (bottom left): job title, client, tags (for example SURVEY, FEATURED), "You'll earn", distance, flight time, buttons "Fly this job" and "More jobs".
+- **Next goal card** (top right): for example "Get the 2-bay hangar", progress bar, one line of progress text, small "See goals" button. Keep this card compact.
 - **Fleet card** (bottom right): selected aircraft tile (registration, type, fuel), an "Add aircraft" tile, buttons "Fly C-FFZB", "Walk around" (disabled), "Go to aircraft".
 - **Live flight strip:** small panel showing the live data from X-Plane (aircraft, altitude, speed, heading, on ground or airborne, fuel). This is the proof the connection works.
 
 ### Other tabs
 
-Placeholder panels with the tab's title and a one-line description of what will go there, in the same style. Settings must already have: X-Plane host and port, fake sim on/off, units (kg/lb, nm/km).
+Placeholder panels with the tab's title and a one-line description of what will go there, in the same style. Settings must already have: X-Plane host and port, fake sim on/off, units (kg/lb, nm/km), currency (GBP, USD, EUR, SEK, CAD; default GBP). Currency lives only in Settings, not the top bar.
 
 ## Visual design
 
@@ -100,7 +102,7 @@ Placeholder panels with the tab's title and a one-line description of what will 
 
 Keep these in one place (`frontend/src/data/mock.ts` and matching backend models) so milestone 2 can swap them for real ones.
 
-- **Company:** name, credits, base ICAO, hangar size, reputation.
+- **Company:** name, balance (stored in GBP, shown in the chosen currency), base ICAO, hangar size, reputation.
 - **Aircraft:** id, registration, type name, category (piston heli, turbine heli, twin heli, piston single, piston twin, turboprop, jet), fuel now / max, hours, X-Plane aircraft file path.
 - **Job:** id, title, client, type tags, pay, estimated costs, distance (nm), estimated flight time, legs (list of waypoints with name, lat, lon, action), required equipment, required aircraft category.
 - **Goal:** title, description, progress (0–1), reward text.
