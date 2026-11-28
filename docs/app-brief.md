@@ -67,7 +67,7 @@ A built-in fake sim (`FARFIELD_FAKE_SIM=1` or a toggle in Settings) that produce
 
 ## Screens for milestone 1
 
-A Home screen mockup is here: https://claude.ai/artifact/4XDXaSWTbWHhqYqq8PmULG
+The Home screen mockup is `docs/reference/home-mockup.html` (open it in a browser). Reference frames from Flightworks are in `docs/reference/flightworks/`, described in `docs/reference/flightworks.md`.
 
 The look is modelled on the Roblox game Flightworks: a dark, slightly translucent "glass" UI over a hangar backdrop, top navigation tabs, rounded panels, clear hierarchy. It should feel calm and modern, not cluttered or gamey.
 

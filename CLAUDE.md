@@ -1,6 +1,6 @@
 # Farfield
 
-Career and jobs mode for X-Plane 12. See `README.md` for the idea, `docs/design.md` for decisions, and `docs/app-brief.md` for what to build next.
+Career and jobs mode for X-Plane 12. See `README.md` for the idea, `docs/design.md` for decisions, `docs/app-brief.md` for what to build next, and `docs/reference/` for the Home screen mockup and Flightworks reference frames.
 
 ## Working on this repo
 

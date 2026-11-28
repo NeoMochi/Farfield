@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Farfield home screen (static mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b1117}
+a{color:#7fd8cf}a:hover{color:#b4ece6}
+button{font-family:inherit}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div style="min-height: 900px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; color: #e8eef2; background: radial-gradient(ellipse 60% 40% at 50% 0%, #2a3a46 0%, rgba(42,58,70,0) 70%), linear-gradient(180deg, #16202a 0%, #0f161d 55%, #1b2228 100%); position: relative; overflow: hidden; display: flex; flex-direction: column">
+
+  <div aria-hidden="true" style="position: absolute; left: 50%; bottom: 0; width: 720px; height: 340px; transform: translateX(-50%); pointer-events: none">
+    <div style="position: absolute; left: 60px; bottom: 0; width: 6px; height: 300px; background: #d9a92a; opacity: 0.55; transform: skewX(18deg)"></div>
+    <div style="position: absolute; right: 60px; bottom: 0; width: 6px; height: 300px; background: #d9a92a; opacity: 0.55; transform: skewX(-18deg)"></div>
+    <div style="position: absolute; left: 120px; right: 120px; bottom: 210px; height: 6px; background: #d9a92a; opacity: 0.45"></div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-size: 96px; font-weight: 700; letter-spacing: 12px; color: #d9a92a; opacity: 0.35">BAY 1</div>
+    <svg viewBox="0 0 400 140" style="position: absolute; left: 160px; bottom: 120px; width: 400px; height: 140px; opacity: 0.5" fill="none" stroke="#9fb3c2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 20 H380"/>
+      <path d="M200 20 V34"/>
+      <path d="M150 40 C150 34 160 34 200 34 C250 34 268 46 270 74 C272 96 256 102 230 102 H170 C150 102 140 92 142 70 Z"/>
+      <path d="M270 62 H360 L372 48"/>
+      <path d="M150 112 H260 M170 102 V112 M240 102 V112"/>
+    </svg>
+  </div>
+
+  <header style="position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 28px 40px 0">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="font-size: 11px; font-weight: 600; letter-spacing: 1.2px; color: #9fb3c2">SINGLE-BAY HANGAR · NEWQUAY (EGHQ) · REPUTATION 3</div>
+      <div style="display: flex; align-items: center; gap: 14px">
+        <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.3px">Farfield Airwork</h1>
+        <div class="num" style="padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); font-size: 14px; font-weight: 600">£18,450</div>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; margin-left: auto">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(20,30,38,0.85); border: 1px solid rgba(255,255,255,0.1); font-size: 13px; font-weight: 500">
+      <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #3ccf8e"></span>X-Plane connected
+    </div>
+    </div>
+  </header>
+
+  <nav aria-label="Main" style="position: relative; display: flex; flex-wrap: wrap; gap: 4px; padding: 16px 40px 0">
+    <a href="#home" style="padding: 9px 14px; border-radius: 10px; background: rgba(255,255,255,0.12); color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none">Home</a>
+    <a href="#jobs" style="padding: 9px 14px; border-radius: 10px; color: #b8c7d2; font-size: 14px; font-weight: 500; text-decoration: none">Jobs</a>
+    <a href="#today" style="padding: 9px 14px; border-radius: 10px; color: #b8c7d2; font-size: 14px; font-weight: 500; text-decoration: none">Today</a>
+    <a href="#fleet" style="padding: 9px 14px; border-radius: 10px; color: #b8c7d2; font-size: 14px; font-weight: 500; text-decoration: none">Fleet</a>
+    <a href="#hangar" style="padding: 9px 14px; border-radius: 10px; color: #b8c7d2; font-size: 14px; font-weight: 500; text-decoration: none">Hangar</a>
+    <a href="#shop" style="padding: 9px 14px; border-radius: 10px; color: #b8c7d2; font-size: 14px; font-weight: 500; text-decoration: none">Shop</a>
+    <a href="#pilot" style="padding: 9px 14px; border-radius: 10px; color: #b8c7d2; font-size: 14px; font-weight: 500; text-decoration: none">Pilot</a>
+    <a href="#settings" style="padding: 9px 14px; border-radius: 10px; color: #b8c7d2; font-size: 14px; font-weight: 500; text-decoration: none">Settings</a>
+  </nav>
+
+  <main style="position: relative; flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 28px 40px 32px; align-items: end">
+
+    <div style="display: flex; flex-direction: column; gap: 16px; align-self: end">
+      <section aria-label="Next job" style="padding: 22px; border-radius: 16px; background: rgba(28,40,50,0.88); border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 1px; color: #9fb3c2">NEXT JOB</span>
+          <span style="padding: 3px 8px; border-radius: 6px; background: rgba(46,196,182,0.18); color: #7fd8cf; font-size: 11px; font-weight: 600">SURVEY</span>
+          <span style="padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,0.08); color: #c9d5de; font-size: 11px; font-weight: 600">FEATURED</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h2 style="margin: 0; font-size: 20px; font-weight: 600; line-height: 1.3">Erosion imagery along the Godrevy coastline</h2>
+          <div style="font-size: 13px; color: #9fb3c2">Coastal Survey Office · Hayle</div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <div><div style="font-size: 11px; color: #9fb3c2">You'll earn</div><div class="num" style="font-size: 20px; font-weight: 600">£385</div></div>
+          <div><div style="font-size: 11px; color: #9fb3c2">Distance</div><div class="num" style="font-size: 20px; font-weight: 600">21.4 nm</div></div>
+          <div><div style="font-size: 11px; color: #9fb3c2">Flight</div><div class="num" style="font-size: 20px; font-weight: 600">14 min</div></div>
+        </div>
+        <div style="display: flex; gap: 10px">
+          <button type="button" style="flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: #ffffff; color: #0f161d; font-size: 14px; font-weight: 600; cursor: pointer">Fly this job</button>
+          <button type="button" style="flex: 1; min-height: 44px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); color: #e8eef2; font-size: 14px; font-weight: 600; cursor: pointer">More jobs</button>
+        </div>
+      </section>
+
+      <section aria-label="Live flight" style="padding: 14px 18px; border-radius: 14px; background: rgba(28,40,50,0.88); border: 1px solid rgba(255,255,255,0.1); display: flex; flex-wrap: wrap; align-items: center; gap: 18px">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #3ccf8e"></span>Robinson R22 · On ground</div>
+        <div class="num" style="font-size: 13px; color: #c9d5de">ALT <b style="color: #ffffff">384 ft</b></div>
+        <div class="num" style="font-size: 13px; color: #c9d5de">GS <b style="color: #ffffff">0 kt</b></div>
+        <div class="num" style="font-size: 13px; color: #c9d5de">HDG <b style="color: #ffffff">301°</b></div>
+        <div class="num" style="font-size: 13px; color: #c9d5de">FUEL <b style="color: #ffffff">22.1 gal</b></div>
+        <div style="font-size: 13px; color: #c9d5de">Engine <b style="color: #ffffff">off</b></div>
+      </section>
+    </div>
+
+    <div></div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px; align-self: stretch; justify-content: space-between">
+      <section aria-label="Next goal" style="align-self: flex-end; width: 100%; max-width: 340px; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: rgba(28,40,50,0.88); border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <div style="font-size: 10px; font-weight: 600; letter-spacing: 1px; color: #9fb3c2">NEXT GOAL</div>
+            <h2 style="margin: 0; font-size: 14px; font-weight: 600">Get the 2-bay hangar</h2>
+          </div>
+          <a href="#hangar" style="padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #e8eef2; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap">See goals</a>
+        </div>
+        <div style="height: 6px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden"><div style="width: 74%; height: 100%; border-radius: 999px; background: #2ec4b6"></div></div>
+        <div class="num" style="font-size: 12px; color: #9fb3c2">£18,450 of £25,000 · unlocks a 2nd bay</div>
+      </section>
+
+      <section aria-label="Fleet" style="padding: 20px; border-radius: 16px; background: rgba(28,40,50,0.88); border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 14px">
+        <div style="font-size: 11px; font-weight: 600; letter-spacing: 1px; color: #9fb3c2">FLEET · 1 OF 1 BAY</div>
+        <div>
+          <div style="padding: 14px; border-radius: 12px; border: 2px solid #2ec4b6; background: rgba(46,196,182,0.08); display: flex; flex-direction: column; gap: 6px">
+            <span style="align-self: flex-start; padding: 2px 7px; border-radius: 6px; background: #2ec4b6; color: #0f161d; font-size: 10px; font-weight: 700">SELECTED</span>
+            <div style="font-size: 16px; font-weight: 600">G-FRFD</div>
+            <div style="font-size: 12px; color: #9fb3c2">Robinson R22 Beta II</div>
+            <div style="height: 6px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden"><div style="width: 76%; height: 100%; background: #3ccf8e"></div></div>
+            <div class="num" style="display: flex; justify-content: space-between; font-size: 12px; color: #9fb3c2"><span>22 / 29 gal</span><span>412.7 h</span></div>
+          </div>
+        </div>
+        <button type="button" style="min-height: 44px; border: 0; border-radius: 10px; background: #ffffff; color: #0f161d; font-size: 14px; font-weight: 600; cursor: pointer">Fly G-FRFD</button>
+        <div style="display: flex; gap: 10px">
+          <button type="button" disabled style="flex: 1; min-height: 44px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); color: #8193a1; font-size: 14px; font-weight: 500">Walk around</button>
+          <button type="button" style="flex: 1; min-height: 44px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); color: #e8eef2; font-size: 14px; font-weight: 600; cursor: pointer">Go to aircraft</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>
