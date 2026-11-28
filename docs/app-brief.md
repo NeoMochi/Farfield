@@ -82,7 +82,7 @@ The look is modelled on the Roblox game Flightworks: a dark, slightly translucen
 
 - **Next job card** (bottom left): job title, client, tags (for example SURVEY, FEATURED), "You'll earn", distance, flight time, buttons "Fly this job" and "More jobs".
 - **Next goal card** (top right): for example "Get the 2-bay hangar", progress bar, one line of progress text, small "See goals" button. Keep this card compact.
-- **Fleet card** (bottom right): selected aircraft tile (registration, type, fuel), an "Add aircraft" tile, buttons "Fly C-FFZB", "Walk around" (disabled), "Go to aircraft".
+- **Fleet card** (bottom right): the one aircraft in the single-bay hangar as a full-width tile (registration, type, fuel, hours); no "Add aircraft" tile while there is only one bay, buttons "Fly C-FFZB", "Walk around" (disabled), "Go to aircraft".
 - **Live flight strip:** small panel showing the live data from X-Plane (aircraft, altitude, speed, heading, on ground or airborne, fuel). This is the proof the connection works.
 
 ### Other tabs
