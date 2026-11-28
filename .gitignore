@@ -19,3 +19,7 @@ saves/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Lock files from other package managers (we use npm)
+app/frontend/bun.lock
+app/frontend/bun.lockb
