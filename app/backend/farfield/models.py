@@ -60,7 +60,7 @@ class SimStatus(BaseModel):
 class FakeSimInfo(BaseModel):
     """State of the fake sim, for the flight emulator panel."""
 
-    mode: Literal["script", "manual"] = "script"
+    mode: Literal["script", "manual", "job"] = "script"
     phase: str = "parked"
     paused: bool = False
     time_scale: float = 1.0
@@ -73,10 +73,10 @@ class FakeSimInfo(BaseModel):
 class FakeSimCommand(BaseModel):
     """A command from the flight emulator panel.
 
-    action: pause | resume | restart | speed | jump | mode | set | engine | refuel
+    action: pause | resume | restart | speed | jump | mode | set | engine | refuel | fly_job
     """
 
-    action: Literal["pause", "resume", "restart", "speed", "jump", "mode", "set", "engine", "refuel"]
+    action: Literal["pause", "resume", "restart", "speed", "jump", "mode", "set", "engine", "refuel", "fly_job"]
     value: float | str | bool | None = None
     agl_ft: float | None = Field(default=None, ge=0, le=15000)
     speed_kt: float | None = Field(default=None, ge=0, le=200)
@@ -87,6 +87,8 @@ class LiveState(BaseModel):
     sim: SimStatus = Field(default_factory=SimStatus)
     flight: FlightData | None = None
     fake: FakeSimInfo | None = None
+    job: "ActiveJob | None" = None  # the active job's live progress
+    career_rev: int = 0  # bumps when anything in GET /api/career changes
 
 
 # ---------------------------------------------------------------------------
@@ -106,7 +108,7 @@ class Settings(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Career data (fake for milestone 1)
+# Career data
 # ---------------------------------------------------------------------------
 
 AircraftCategory = Literal[
@@ -127,39 +129,135 @@ class Company(BaseModel):
     base_name: str
     hangar_size: int
     reputation: int
+    jobs_done: int = 0
 
 
 class Aircraft(BaseModel):
+    """One aircraft in the company fleet."""
+
     id: str
+    type_id: str  # key into career/aircraft.py TYPES
     registration: str
     type_name: str
     category: AircraftCategory
     fuel_kg: float
     fuel_max_kg: float
     hours: float
-    xplane_path: str
+    xplane_path: str  # where the default aircraft lives in X-Plane (for the "load this" hint)
+    location_icao: str  # where it is parked
+    location_name: str
+    equipment: list[str] = []
+    seats: int  # passenger seats
+    payload_kg: float  # passengers + cargo it can usually carry with full-ish fuel
+    cruise_kt: float
+
+
+LegKind = Literal["depart", "overfly", "land"]
 
 
 class Leg(BaseModel):
     name: str
     lat: float
     lon: float
-    action: str
+    action: str  # what to do there, in words: "Depart", "Orbit twice", "Deliver cargo"
+    kind: LegKind = "overfly"
+    radius_nm: float = 0.8  # how close counts as "there"
+    icao: str | None = None
+
+
+JobType = Literal["sightseeing", "survey", "charter", "cargo"]
 
 
 class Job(BaseModel):
     id: str
+    type: JobType
     title: str
     client: str
     client_location: str
     tags: list[str]
+    brief: str
+    payload: str  # in words: "2 passengers", "40 kg cargo"
+    pax: int = 0
+    cargo_kg: float = 0
     pay_gbp: float
     estimated_costs_gbp: float
+    estimated_fuel_kg: float
     distance_nm: float
     flight_time_min: float
     legs: list[Leg]
     required_equipment: list[str]
     required_category: list[AircraftCategory]
+    origin_icao: str
+    destination_icao: str
+
+
+JobStage = Literal["preflight", "flying", "done", "failed"]
+
+
+class Landing(BaseModel):
+    place: str | None  # leg name if it was at a leg, else None (an unplanned landing)
+    vs_fpm: float
+    rating: str
+
+
+class ActiveJob(BaseModel):
+    """The accepted job and how it's going. Updated live from the sim."""
+
+    job: Job
+    stage: JobStage = "preflight"
+    message: str = ""  # what to do now, in words
+    warnings: list[str] = []
+    next_leg: int = 1  # index into job.legs of the next target
+    next_leg_distance_nm: float | None = None
+    next_leg_bearing: float | None = None  # true bearing, degrees
+    flight_time_s: float = 0.0
+    fuel_start_kg: float | None = None
+    landings: list[Landing] = []
+    accepted_at: float = 0.0  # unix time
+
+
+class JobResult(BaseModel):
+    job_id: str
+    title: str
+    client: str
+    outcome: Literal["completed", "failed", "cancelled"]
+    reason: str = ""
+    pay_gbp: float
+    bonus_gbp: float = 0.0
+    costs_gbp: float
+    cost_lines: list[tuple[str, float]] = []
+    net_gbp: float
+    reputation_change: int
+    flight_time_min: float
+    estimated_time_min: float
+    fuel_used_kg: float
+    landing_vs_fpm: float | None = None
+    landing_rating: str | None = None
+    finished_at: float = 0.0
+
+
+class CareerState(BaseModel):
+    """Everything the UI needs about the career. GET /api/career."""
+
+    company: Company
+    fleet: list[Aircraft]
+    offers: list[Job]
+    active: ActiveJob | None = None
+    last_result: JobResult | None = None
+    history: list[JobResult] = []
+    region: str
+    places: list["MapPlace"] = []
+
+
+class MapPlace(BaseModel):
+    """An airport, heliport or landmark, for the jobs map."""
+
+    id: str
+    name: str
+    kind: Literal["airport", "heliport", "landmark"]
+    lat: float
+    lon: float
+    note: str = ""
 
 
 class Goal(BaseModel):
@@ -167,3 +265,7 @@ class Goal(BaseModel):
     description: str
     progress: float = Field(ge=0, le=1)
     reward: str
+
+
+LiveState.model_rebuild()
+CareerState.model_rebuild()

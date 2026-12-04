@@ -6,6 +6,13 @@ Routes
 - GET  /api/settings   current settings
 - PUT  /api/settings   save settings (reconnects if host/port/fake sim changed)
 - POST /api/fake       flight emulator commands for the fake sim
+- GET  /api/career                  company, fleet, job offers, active job, results
+- POST /api/jobs/refresh            new job offers
+- POST /api/jobs/{id}/accept        accept an offer; it becomes the active job
+- POST /api/jobs/active/cancel      cancel the active job
+- POST /api/jobs/result/dismiss     close the result screen
+- PUT  /api/career/aircraft         swap the company's aircraft type (milestone 2 stand-in for the fleet)
+- POST /api/career/reset            start a new career
 - /                    the built UI (app/frontend/dist), if it has been built
 """
 
@@ -20,8 +27,12 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
+from pydantic import BaseModel
+
+from .career.aircraft import TYPES
+from .career.career import Career, CareerError
 from .hub import SimHub
-from .models import FakeSimCommand, FakeSimInfo, LiveState, Settings
+from .models import ActiveJob, CareerState, FakeSimCommand, FakeSimInfo, JobResult, LiveState, Settings
 from .settings import SettingsStore
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -29,9 +40,22 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 
-def create_app(store: SettingsStore | None = None, hub: SimHub | None = None) -> FastAPI:
+class AircraftChoice(BaseModel):
+    type_id: str
+
+
+class AircraftTypeInfo(BaseModel):
+    id: str
+    name: str
+    category: str
+    xplane_folder: str
+
+
+def create_app(store: SettingsStore | None = None, hub: SimHub | None = None, career: Career | None = None) -> FastAPI:
     store = store or SettingsStore()
+    career = career or (hub.career if hub and hub.career else None) or Career()
     hub = hub or SimHub()
+    hub.career = career
 
     @contextlib.asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -42,6 +66,15 @@ def create_app(store: SettingsStore | None = None, hub: SimHub | None = None) ->
     app = FastAPI(title="Farfield", lifespan=lifespan)
     app.state.store = store
     app.state.hub = hub
+    app.state.career = career
+
+    def career_call(fn, *args):
+        try:
+            out = fn(*args)
+        except CareerError as e:
+            raise HTTPException(status_code=409, detail=str(e)) from e
+        hub.notify()
+        return out
 
     @app.get("/api/state")
     async def get_state() -> LiveState:
@@ -78,6 +111,46 @@ def create_app(store: SettingsStore | None = None, hub: SimHub | None = None) ->
             raise HTTPException(status_code=409, detail=str(e)) from e
         except ValueError as e:
             raise HTTPException(status_code=422, detail=str(e)) from e
+
+    @app.get("/api/career")
+    async def get_career() -> CareerState:
+        return career.view()
+
+    @app.get("/api/aircraft-types")
+    async def aircraft_types() -> list[AircraftTypeInfo]:
+        return [AircraftTypeInfo(id=t.id, name=t.name, category=t.category, xplane_folder=t.xplane_folder) for t in TYPES.values()]
+
+    @app.post("/api/jobs/refresh")
+    async def refresh_jobs() -> CareerState:
+        career_call(career.refresh_offers)
+        return career.view()
+
+    @app.post("/api/jobs/{job_id}/accept")
+    async def accept_job(job_id: str) -> ActiveJob:
+        out = career_call(career.accept, job_id)
+        hub.job_accepted()
+        return out
+
+    @app.post("/api/jobs/active/cancel")
+    async def cancel_job() -> JobResult | None:
+        return career_call(career.cancel, hub.state.flight)
+
+    @app.post("/api/jobs/result/dismiss")
+    async def dismiss_result() -> CareerState:
+        career_call(career.dismiss_result)
+        return career.view()
+
+    @app.put("/api/career/aircraft")
+    async def set_aircraft(choice: AircraftChoice) -> CareerState:
+        career_call(career.set_aircraft_type, choice.type_id)
+        hub.sync_aircraft()
+        return career.view()
+
+    @app.post("/api/career/reset")
+    async def reset_career() -> CareerState:
+        career_call(career.reset)
+        hub.sync_aircraft()
+        return career.view()
 
     if (FRONTEND_DIST / "index.html").exists():
         app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")

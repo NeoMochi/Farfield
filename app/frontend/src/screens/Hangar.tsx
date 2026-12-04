@@ -1,11 +1,14 @@
 import { Bar, Eyebrow } from "../components/ui";
-import { company, hangarLadder } from "../data/mock";
+import { useCareerCtx } from "../career";
+import { hangarLadder } from "../data/mock";
 import { money, useAppSettings, useToast } from "../format";
 
 export function Hangar() {
   const { settings } = useAppSettings();
   const toast = useToast();
   const next = hangarLadder.find((h) => !h.owned);
+  const { company } = useCareerCtx();
+  if (!company) return null;
 
   return (
     <div className="tab-layout">

@@ -4,7 +4,7 @@
 
 The idea is the menu and career loop of Roblox's Flightworks, on top of X-Plane's flight model. X-Plane 12 has no career mode of its own, and the add-ons that exist are either rescue-only, fixed-wing airline managers, or Windows-only. Farfield aims to be casual but realistic: one menu for jobs, fleet, hangar, licences and logbook, and the actual flying done in X-Plane.
 
-> **Status (December 2026):** milestone 1 is done and merged. The career app runs, shows a full menu with sample career data, and reads live flight data from X-Plane 12 (or from a built-in fake sim). Milestone 2, the core job loop in Cornwall & Scilly, is in progress. Jump to [How to run](#how-to-run) to try it.
+> **Status (December 2026):** milestones 1 and 2 are built. The career app reads live flight data from X-Plane 12 (or from a built-in fake sim), and the core job loop works in Cornwall & Scilly with X-Plane's default R22 and C172: pick a job, fly it, get paid. Jump to [How to run](#how-to-run) to try it, and [Flying a job](#flying-a-job) for how jobs work.
 
 ## Contents
 
@@ -57,27 +57,27 @@ Seven milestones. The live task tracker is kept in Notion; this is a snapshot of
 - [x] Flight emulator panel (press **E**)
 - [x] Backend tests and run instructions
 - [x] Tested against real X-Plane 12 under Proton
-- [ ] Commit `package-lock.json`
+- [x] Commit `package-lock.json`
 
-### 🛠️ Milestone 2: core job loop in one region (in progress)
+### 🛠️ Milestone 2: core job loop in one region (built, testing with X-Plane)
 
 First region: **Cornwall & Scilly**, flying from **Newquay (EGHQ)**, with the default aircraft.
 
 - [x] Pick the first region and starter base
-- [ ] Airport and landing-site data for the region: runway length, surface and helipads, from X-Plane's airport data
-- [ ] Default aircraft list with categories and equipment (R22, C172 steam and C172 G1000), matched to the loaded aircraft
-- [ ] Job generator for the starter job types: sightseeing, survey and photo, passenger charter and light cargo, each with pay, costs, distance, legs and the aircraft type or equipment it needs
-- [ ] Replace the sample jobs in the app with real generated jobs
-- [ ] Jobs map showing jobs and their route legs
-- [ ] Accept a job and show it as active on Home and in the Today tab
-- [ ] Track a job in flight from position, on-ground and paused state: legs, take-off and landing
-- [ ] Check the right aircraft is loaded for the job
-- [ ] Complete a job: pay, costs, and a result screen with fuel used, flight time and landing quality
-- [ ] Company money and reputation update after each job
-- [ ] Cancel or fail a job
-- [ ] The fake sim can fly a generated job end to end
-- [ ] Tests for job generation and job tracking
-- [ ] Update this README for the job loop
+- [x] Airport and landing-site data for the region: runway length, surface and helipads, from OurAirports (reading X-Plane's own airport data comes with anywhere mode)
+- [x] Default aircraft list with categories and equipment (R22, C172 steam and C172 G1000), matched to the loaded aircraft
+- [x] Job generator for the starter job types: sightseeing, survey and photo, passenger charter and light cargo, each with pay, costs, distance, legs and the aircraft type or equipment it needs
+- [x] Replace the sample jobs in the app with real generated jobs
+- [x] Jobs map showing jobs and their route legs
+- [x] Accept a job and show it as active on Home and in the Today tab
+- [x] Track a job in flight from position, on-ground and paused state: legs, take-off and landing
+- [x] Check the right aircraft is loaded for the job
+- [x] Complete a job: pay, costs, and a result screen with fuel used, flight time and landing quality
+- [x] Company money and reputation update after each job
+- [x] Cancel or fail a job
+- [x] The fake sim can fly a generated job end to end
+- [x] Tests for job generation and job tracking
+- [x] Update this README for the job loop
 
 ### Milestone 3: fleet, hangar and career save
 
@@ -249,6 +249,28 @@ Press **E**, or click the badge, to open the **flight emulator**:
 
 The live strip on Home (and the Fleet screen) updates as the emulated flight moves. Number keys **1–8** switch tabs.
 
+### Flying a job
+
+Your company, Farfield Airwork, has one aircraft (G-FRFD) based at Newquay (EGHQ). Jobs are generated around Cornwall and the Isles of Scilly for whichever aircraft you have: sightseeing tours, survey and photo flights, passenger charters and light cargo.
+
+1. Open the **Jobs** tab (press **2**). Pick an offer on the left to see its route on the map, the pay, the estimated costs and the legs. Click **Accept job**.
+2. **In X-Plane**, start a flight at the job's first airport in the right aircraft. The job panel tells you which: for example *Newquay (EGHQ)* in the *Robinson R22 Beta II*. (Farfield can't load the aircraft for you yet; that comes with the plugin in milestone 4.) When you're on the ground there, the panel says **Ready**.
+3. **Take off.** The job starts. The panel and the map show the next leg, its distance and bearing (true). Fly over each waypoint (within about 0.7 nm) and land where it says land. Come to a stop to finish a landing.
+4. When you stop at the last leg, the **Job complete** screen shows your pay, landing bonus, fuel, running costs and landing fees, and how your reputation changed. The money goes on your balance.
+
+Good to know:
+
+- **Landings:** under 120 ft/min is *Butter* (+10% pay), under 240 *Smooth* (+5%), then *Firm*, *Hard* (−10%) and *Very hard* (−25%). 900 ft/min or more damages the aircraft and the job fails.
+- **A job fails** if you change aircraft or reload the flight (the aircraft jumps) in the middle of it.
+- **Cancelling** is free before take-off. After take-off it costs 20% of the pay plus what you've flown, and a bit of reputation.
+- **Charters and cargo are one way:** afterwards your aircraft is at the destination, and the new offers start from there (there's always one back to Newquay).
+- **Pausing X-Plane** stops the job clock.
+- **Change aircraft:** **Settings › Career › Your aircraft** swaps G-FRFD between the R22, the C172 and the C172 G1000 (the real fleet arrives in milestone 3). **New career** starts again from scratch.
+- The career is saved in `saves/career.json` after every change, so money, reputation and an active job survive a restart.
+- The map background needs an internet connection; the routes and airports show without it.
+
+**Try it without X-Plane:** with the fake sim on, accept a job and click **Let the fake sim fly it** (or press **E** and choose **Fly the job**). Set the speed to **20×** in the emulator to watch a whole job in a couple of minutes.
+
 ### Testing with X-Plane 12 under Proton
 
 You need X-Plane **12.1.1 or newer**, since that's when the web API was added. It's built into X-Plane, so there's nothing to install inside the sim.
@@ -291,7 +313,7 @@ Development mode: the UI opens at http://localhost:5173 and reloads as you edit 
 ./run.sh test
 ```
 
-Runs the backend tests (X-Plane client parsing and reconnects, fake sim, API).
+Runs the backend tests (X-Plane client parsing and reconnects, fake sim, job generation and tracking, API).
 
-Settings are saved in `app/backend/settings.local.json`. Delete that file to reset them.
+Settings are saved in `app/backend/settings.local.json`. Delete that file to reset them. The career is saved in `saves/career.json`; delete it (or use **Settings › Career › New career**) to start over.
 

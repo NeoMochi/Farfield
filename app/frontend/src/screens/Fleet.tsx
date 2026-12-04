@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { LiveState } from "../api";
 import { Bar, Eyebrow, fuelTone, Stat, Tag } from "../components/ui";
-import { CATEGORY_NAMES, company, fleet } from "../data/mock";
+import { CATEGORY_NAMES } from "../api";
+import { useCareerCtx } from "../career";
+import { fleetExtras } from "../data/mock";
 import { useAppSettings, useToast, weightValue } from "../format";
 
 const LIVERY_COLOURS = ["#f2f4f5", "#c8393b", "#2f5fa8", "#e7c23a", "#e47a2e"];
@@ -9,11 +11,16 @@ const LIVERY_COLOURS = ["#f2f4f5", "#c8393b", "#2f5fa8", "#e7c23a", "#e47a2e"];
 export function Fleet({ live }: { live: LiveState }) {
   const { settings } = useAppSettings();
   const toast = useToast();
-  const ac = fleet[0];
-  const [livery, setLivery] = useState(ac.livery);
+  const { career, company, aircraft } = useCareerCtx();
+  const [livery, setLivery] = useState(fleetExtras.livery);
+  if (!career || !company || !aircraft) return null;
+  const fleet = career.fleet;
+  const ac = { ...aircraft, ...fleetExtras };
   const unit = settings.weight_unit;
   const fuelFrac = ac.fuel_kg / ac.fuel_max_kg;
-  const loaded = live.flight?.aircraft_path && live.flight.aircraft_path === ac.xplane_path;
+  const folder = ac.xplane_path.replace(/^Aircraft\//, "");
+  const loaded = !!live.flight?.aircraft_path?.includes(folder);
+  const glass = ac.equipment.includes("G1000");
 
   return (
     <div className="tab-layout">
@@ -49,7 +56,7 @@ export function Fleet({ live }: { live: LiveState }) {
           </div>
           <Bar value={fuelFrac} tone={fuelTone(fuelFrac)} />
           <div className="muted" style={{ fontSize: 12 }}>
-            {ac.location} · 100-hour check due in <span className="num">{ac.hours_to_check.toFixed(1)} h</span>
+            {ac.location_name} · 100-hour check due in <span className="num">{ac.hours_to_check.toFixed(1)} h</span>
           </div>
           {loaded && (
             <div className="row g8" style={{ fontSize: 12 }}>
@@ -76,16 +83,16 @@ export function Fleet({ live }: { live: LiveState }) {
         <div className="stack g8">
           <Eyebrow small>Cockpit</Eyebrow>
           <div className="row g10">
-            <div className="inset grow stack g4" style={{ borderColor: "var(--accent)" }}>
+            <div className="inset grow stack g4" style={glass ? { opacity: 0.55 } : { borderColor: "var(--accent)" }}>
               <div style={{ fontWeight: 600 }}>Dials</div>
               <div className="muted" style={{ fontSize: 12 }}>
-                Fitted
+                {glass ? "Not fitted" : "Fitted"}
               </div>
             </div>
-            <div className="inset grow stack g4" style={{ opacity: 0.55 }}>
+            <div className="inset grow stack g4" style={glass ? { borderColor: "var(--accent)" } : { opacity: 0.55 }}>
               <div style={{ fontWeight: 600 }}>Screens</div>
               <div className="muted" style={{ fontSize: 12 }}>
-                Not available for the R22
+                {glass ? "G1000 fitted" : ac.category === "piston_single" ? "G1000: swap aircraft in Settings › Career" : `Not available for the ${ac.type_name}`}
               </div>
             </div>
           </div>
