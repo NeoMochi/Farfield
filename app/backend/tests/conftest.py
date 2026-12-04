@@ -1,10 +1,15 @@
 import asyncio
+import os
 import socket
+import tempfile
 
 import pytest
 import uvicorn
 
-from farfield.fake_xplane import create_fake_xplane
+# Never touch the real career save from tests (farfield.main builds an app on import).
+os.environ.setdefault("FARFIELD_SAVE", os.path.join(tempfile.mkdtemp(prefix="farfield-test-"), "career.json"))
+
+from farfield.fake_xplane import create_fake_xplane  # noqa: E402
 
 
 def free_port() -> int:
