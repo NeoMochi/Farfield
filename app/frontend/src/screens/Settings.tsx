@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import type { Currency, LiveState } from "../api";
 import { statusLook } from "../components/Shell";
 import { Seg, SettingRow } from "../components/ui";
+import { useCareerCtx } from "../career";
 import { useAppSettings } from "../format";
 
-type Section = "connection" | "units";
+type Section = "connection" | "units" | "career";
 
 export function Settings({ live, onOpenEmulator }: { live: LiveState; onOpenEmulator: () => void }) {
   const { settings, save } = useAppSettings();
@@ -38,6 +39,9 @@ export function Settings({ live, onOpenEmulator }: { live: LiveState; onOpenEmul
         </button>
         <button type="button" className={section === "units" ? "on" : ""} onClick={() => setSection("units")}>
           Units and money
+        </button>
+        <button type="button" className={section === "career" ? "on" : ""} onClick={() => setSection("career")}>
+          Career
         </button>
       </nav>
 
@@ -102,6 +106,8 @@ export function Settings({ live, onOpenEmulator }: { live: LiveState; onOpenEmul
           </>
         )}
 
+        {section === "career" && <CareerSettings />}
+
         {section === "units" && (
           <>
             <h2 style={{ fontSize: 16 }}>Units and money</h2>
@@ -139,5 +145,54 @@ export function Settings({ live, onOpenEmulator }: { live: LiveState; onOpenEmul
         )}
       </section>
     </div>
+  );
+}
+
+const AIRCRAFT_CHOICES = [
+  { value: "r22", label: "R22" },
+  { value: "c172", label: "C172" },
+  { value: "c172_g1000", label: "C172 G1000" },
+];
+
+function CareerSettings() {
+  const { career, aircraft, active, setAircraft, reset } = useCareerCtx();
+  const [sure, setSure] = useState(false);
+  if (!career || !aircraft) return null;
+  return (
+    <>
+      <h2 style={{ fontSize: 16 }}>Career</h2>
+      <SettingRow
+        label="Your aircraft"
+        help={`Until the full fleet arrives, swap which default X-Plane aircraft ${aircraft.registration} is. Jobs change to suit it.${active ? " Finish or cancel the active job first." : ""}`}
+      >
+        <Seg label="Your aircraft" value={aircraft.type_id} options={AIRCRAFT_CHOICES} onChange={(v) => !active && void setAircraft(v)} />
+      </SettingRow>
+      <SettingRow
+        label="Start a new career"
+        help="Back to the starting money, reputation and a fresh job board at Newquay. Your job history is cleared. This can't be undone."
+      >
+        {sure ? (
+          <div className="row g8">
+            <button
+              type="button"
+              className="btn sm"
+              onClick={() => {
+                setSure(false);
+                void reset();
+              }}
+            >
+              Yes, start again
+            </button>
+            <button type="button" className="btn sm" onClick={() => setSure(false)}>
+              Keep playing
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="btn sm" onClick={() => setSure(true)}>
+            New career
+          </button>
+        )}
+      </SettingRow>
+    </>
   );
 }

@@ -83,11 +83,26 @@ export function FlightEmulator({ live, onClose, onEnableFake }: { live: LiveStat
               options={[
                 { value: "script", label: "Scripted flight" },
                 { value: "manual", label: "Manual" },
+                ...(live.job || fake.mode === "job" ? [{ value: "job" as const, label: "Fly the job" }] : []),
               ]}
-              onChange={(v) => send({ action: "mode", value: v })}
+              onChange={(v) => send(v === "job" ? { action: "fly_job" } : { action: "mode", value: v })}
             />
 
-            {fake.mode === "script" ? (
+            {fake.mode === "job" ? (
+              <div className="stack g8">
+                <div className="lead">
+                  The fake sim flies the active job by itself: start-up, every leg, and gentle landings. Speed it up below to watch the whole job loop in a minute or two.
+                </div>
+                {live.job && (
+                  <div className="lead" style={{ fontSize: 12 }}>
+                    {live.job.message}
+                  </div>
+                )}
+                <button type="button" className="btn sm" style={{ alignSelf: "flex-start" }} onClick={() => send({ action: "fly_job" })} disabled={!live.job}>
+                  Start the job again
+                </button>
+              </div>
+            ) : fake.mode === "script" ? (
               <>
                 <div className="stack g8">
                   <Eyebrow small>Jump to</Eyebrow>
@@ -99,7 +114,12 @@ export function FlightEmulator({ live, onClose, onEnableFake }: { live: LiveStat
                       </button>
                     ))}
                   </div>
-                  <div className="lead">An R22 at Newquay starts up, lifts off, flies a 3 nm loop at 700 ft and lands. It repeats until you stop it.</div>
+                  <div className="lead">The aircraft starts up at Newquay, lifts off, flies a 3 nm loop at 700 ft and lands. It repeats until you stop it.</div>
+                  {live.job && (
+                    <button type="button" className="btn sm primary" style={{ alignSelf: "flex-start" }} onClick={() => send({ action: "fly_job" })}>
+                      Fly the active job instead
+                    </button>
+                  )}
                 </div>
               </>
             ) : (
@@ -193,7 +213,7 @@ export function FlightEmulator({ live, onClose, onEnableFake }: { live: LiveStat
                 <Seg
                   label="Speed"
                   value={fake.time_scale}
-                  options={[1, 2, 5, 10].map((v) => ({ value: v, label: `${v}×` }))}
+                  options={[1, 2, 5, 10, 20].map((v) => ({ value: v, label: `${v}×` }))}
                   onChange={(v) => send({ action: "speed", value: v })}
                 />
               </div>

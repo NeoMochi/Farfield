@@ -54,9 +54,12 @@ def test_accept_fly_and_cancel_a_job(tmp_path):
         career = c.get("/api/career").json()
         assert career["active"]["job"]["id"] == job["id"]
         assert job["id"] not in [o["id"] for o in career["offers"]]
-        # The fake sim can fly it
+        # The fake sim parks at the start and waits, then flies it on request
+        state = c.get("/api/state").json()
+        assert state["fake"]["mode"] == "job" and "waiting" in state["fake"]["phase"]
+        assert state["job"]["job"]["id"] == job["id"]
         r = c.post("/api/fake", json={"action": "fly_job"})
-        assert r.status_code == 200 and r.json()["mode"] == "job"
+        assert r.status_code == 200 and r.json()["mode"] == "job" and "waiting" not in r.json()["phase"]
         # Cancelling before take-off is free and puts the offer back
         assert c.post("/api/jobs/active/cancel").status_code == 200
         career = c.get("/api/career").json()

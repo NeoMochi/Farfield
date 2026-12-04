@@ -96,7 +96,7 @@ class FakeSim:
         if self.mode == "manual":
             return self.engine_on_manual
         if self.mode == "job":
-            return self.phase not in ("job_parked", "job_done")
+            return self.phase not in ("job_hold", "job_parked", "job_done")
         return self.phase not in ("parked", "shutdown")
 
     @property
@@ -109,6 +109,7 @@ class FakeSim:
         if self.mode == "job":
             n = len(self.route) - 1
             return {
+                "job_hold": "job: waiting at the start",
                 "job_parked": "job: parked",
                 "job_startup": "job: starting up",
                 "job_wait": f"job: on the ground, leg {self.route_i} of {n} next",
@@ -215,8 +216,11 @@ class FakeSim:
 
     # ----------------------------------------------------------- job mode
 
-    def fly_route(self, legs: list[Leg], profile: AircraftType | None = None) -> None:
-        """Put the aircraft at the first leg and fly the route by itself."""
+    def fly_route(self, legs: list[Leg], profile: AircraftType | None = None, hold: bool = False) -> None:
+        """Put the aircraft at the first leg and fly the route by itself.
+
+        With hold=True it waits there, engine off, until `go()`.
+        """
         if len(legs) < 2:
             raise ValueError("a route needs at least two legs")
         if profile:
@@ -230,12 +234,20 @@ class FakeSim:
         self.fuel_kg = max(self.fuel_kg, self.profile.fuel_max_kg * 0.75)
         self._lat, self._lon = legs[0].lat, legs[0].lon
         self._heading = bearing_deg(legs[0].lat, legs[0].lon, legs[1].lat, legs[1].lon)
-        self._set_phase("job_parked")
+        self._touched = self._final = False
+        self._set_phase("job_hold" if hold else "job_parked")
+
+    def go(self) -> None:
+        """Start flying a route loaded with hold=True."""
+        if self.mode == "job" and self.phase == "job_hold":
+            self._set_phase("job_parked")
 
     def _step_job(self, dt: float) -> None:
         p = self.profile
         if self.engine_on:
             self.fuel_kg = max(0.0, self.fuel_kg - p.burn_kg_h * dt / 3600.0)
+        if self.phase == "job_hold":
+            return
         if self.phase == "job_parked":
             if self.phase_t >= 3.0:
                 self._set_phase("job_startup")
@@ -266,10 +278,12 @@ class FakeSim:
                 want_kt = min(p.cruise_kt, 65.0 + d_nm * 30.0)
         else:
             want_agl, want_kt = cruise_agl, p.cruise_kt
-        if landing and not heli and (d_nm < 0.5 or self._touched):
+        if landing and (d_nm < (0.05 if heli else 0.5) or self._touched):
             self._final = True  # committed: no going round
         if self._final:
             want_agl = 0.0
+            if heli:
+                want_kt = 0.0  # stop and come straight down
         steer = heli or not self._final
         if steer and (self.agl_ft > 0 or heli or self.speed_ms > 0.5):
             target_hdg = bearing_deg(self._lat, self._lon, leg.lat, leg.lon)

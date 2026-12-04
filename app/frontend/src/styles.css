@@ -276,7 +276,46 @@ button.badge:hover { border-color: var(--border-strong); }
 .rating.have { background: rgba(60, 207, 142, 0.12); border-color: rgba(60, 207, 142, 0.35); }
 .rating.next { border-color: var(--text-soft); }
 
-.route-sketch { width: 100%; height: 100%; min-height: 320px; }
+/* ------------------------------------------------------------------- map */
+
+.map-col { padding: 0; overflow: hidden; align-self: stretch; display: flex; flex-direction: column; min-height: 420px; }
+.job-map { flex: 1; min-height: 420px; border-radius: var(--radius-lg); background: var(--bg-mid); }
+.job-map.leaflet-container { font-family: var(--font); background: var(--bg-mid); }
+.leaflet-control-attribution { background: rgba(15, 22, 29, 0.75) !important; color: var(--muted) !important; font-size: 10px; }
+.leaflet-control-attribution a { color: var(--text-soft) !important; }
+.leaflet-bar a, .leaflet-bar a:hover { background: var(--panel-solid); color: var(--text); border-color: var(--border); }
+.leaflet-tooltip.map-tip {
+  background: var(--panel-solid); color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px;
+  box-shadow: none; font-size: 12px; padding: 6px 8px;
+}
+.leaflet-tooltip.map-tip::before { display: none; }
+.map-leg {
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  background: var(--text); color: var(--on-accent); border: 2px solid var(--bg); font-variant-numeric: tabular-nums;
+}
+.map-leg.start { width: 16px; height: 16px; margin: 4px; background: var(--accent); }
+.map-leg.done { background: var(--good); }
+.map-leg.next { background: var(--accent); box-shadow: 0 0 0 4px rgba(46, 196, 182, 0.3); }
+.map-plane { width: 22px; height: 22px; transition: transform 0.2s linear; }
+.map-plane svg { fill: var(--warn); stroke: var(--bg); stroke-width: 1.5; }
+
+/* -------------------------------------------------------------- job bits */
+
+.leg-list { display: flex; flex-direction: column; gap: 2px; }
+.leg-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-sm); font-size: 13px; }
+.leg-row.next { background: var(--accent-bg); border: 1px solid rgba(46, 196, 182, 0.35); }
+.leg-row.done { color: var(--muted); }
+.callout { padding: 12px 14px; border-radius: var(--radius-sm); background: var(--accent-bg); border: 1px solid rgba(46, 196, 182, 0.35); font-size: 14px; line-height: 1.45; }
+.callout.warn { background: rgba(232, 176, 74, 0.1); border-color: rgba(232, 176, 74, 0.4); }
+.callout.bad { background: rgba(229, 96, 79, 0.1); border-color: rgba(229, 96, 79, 0.4); }
+
+.modal-back { position: fixed; inset: 0; background: rgba(5, 9, 12, 0.6); display: grid; place-items: center; z-index: 2000; padding: 24px; }
+.modal { width: min(520px, 100%); max-height: calc(100vh - 48px); overflow: auto; background: var(--panel-solid); }
+.money-lines { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.money-lines .row { justify-content: space-between; }
+.money-lines .total { border-top: 1px solid var(--border-strong); padding-top: 8px; font-weight: 600; font-size: 15px; }
+.good-text { color: var(--good); }
+.bad-text { color: var(--bad); }
 
 /* --------------------------------------------------------------- settings */
 
@@ -328,7 +367,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 
 @media (max-width: 1200px) {
   .tab-layout.jobs { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
-  .tab-layout.jobs .sketch-col { display: none; }
+  .tab-layout.jobs .map-col { grid-column: 1 / -1; order: 3; }
   .stage-cards, .rating-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 960px) {

@@ -1,243 +1,31 @@
-// Fake career data for milestone 1.
+// Fake data for the parts of the career that aren't built yet.
 //
-// The shapes match the backend models in app/backend/farfield/models.py so
-// milestone 2 can swap this file for real data from the backend.
+// Milestone 2 made the company, fleet and jobs real (they come from the
+// backend, see api.ts). What's left here fills the Today, Hangar, Shop and
+// Pilot screens until their milestones arrive.
 // All money is stored in GBP and converted for display.
 
-export type AircraftCategory =
-  | "piston_heli"
-  | "turbine_heli"
-  | "twin_heli"
-  | "piston_single"
-  | "piston_twin"
-  | "turboprop"
-  | "jet";
+import { CATEGORY_NAMES, type AircraftCategory } from "../api";
 
-export const CATEGORY_NAMES: Record<AircraftCategory, string> = {
-  piston_heli: "Piston helicopter",
-  turbine_heli: "Turbine helicopter",
-  twin_heli: "Twin helicopter",
-  piston_single: "Piston single",
-  piston_twin: "Piston twin",
-  turboprop: "Turboprop",
-  jet: "Jet",
-};
-
-export interface Company {
-  name: string;
-  balance_gbp: number;
-  base_icao: string;
-  base_name: string;
-  hangar_size: number; // bays
-  reputation: number;
-}
-
-export interface Aircraft {
-  id: string;
-  registration: string;
-  type_name: string;
-  category: AircraftCategory;
-  fuel_kg: number;
-  fuel_max_kg: number;
-  hours: number;
-  xplane_path: string;
-  // Extra display fields for milestone 1
-  condition: number; // 0–1
-  location: string;
-  hours_to_check: number;
-  equipment: string[];
-  livery: string;
-  liveries: string[];
-}
-
-export interface Leg {
-  name: string;
-  lat: number;
-  lon: number;
-  action: string;
-}
-
-export interface Job {
-  id: string;
-  title: string;
-  client: string;
-  client_location: string;
-  tags: string[];
-  pay_gbp: number;
-  estimated_costs_gbp: number;
-  distance_nm: number;
-  flight_time_min: number;
-  legs: Leg[];
-  required_equipment: string[];
-  required_category: AircraftCategory[];
-  // Extra display fields
-  brief: string;
-  wind: string;
-  conditions: "Good" | "Fair" | "Marginal";
-  payload: string;
-}
+export { CATEGORY_NAMES };
 
 export interface Goal {
   title: string;
   description: string;
-  progress: number; // 0–1
   reward: string;
 }
 
-// ---------------------------------------------------------------------------
-
-export const company: Company = {
-  name: "Farfield Airwork",
-  balance_gbp: 18450,
-  base_icao: "EGHQ",
-  base_name: "Newquay",
-  hangar_size: 1,
-  reputation: 3,
+/** Fleet details that arrive with milestone 3 (condition, checks, liveries). */
+export const fleetExtras = {
+  condition: 0.86,
+  hours_to_check: 37.3,
+  livery: "Farfield white",
+  liveries: ["Farfield white", "Default red", "Police blue", "Coastal yellow", "Training orange"],
 };
-
-const EGHQ = { lat: 50.4406, lon: -4.9954 };
-
-export const fleet: Aircraft[] = [
-  {
-    id: "ac-1",
-    registration: "G-FRFD",
-    type_name: "Robinson R22 Beta II",
-    category: "piston_heli",
-    fuel_kg: 60,
-    fuel_max_kg: 79,
-    hours: 412.7,
-    xplane_path: "Aircraft/Laminar Research/Robinson R22 Beta II/R22.acf",
-    condition: 0.86,
-    location: "Bay 1, Newquay (EGHQ)",
-    hours_to_check: 37.3,
-    equipment: ["Standard avionics", "Skids"],
-    livery: "Farfield white",
-    liveries: ["Farfield white", "Default red", "Police blue", "Coastal yellow", "Training orange"],
-  },
-];
-
-export const jobs: Job[] = [
-  {
-    id: "job-1",
-    title: "Erosion imagery along the Godrevy coastline",
-    client: "Coastal Survey Office",
-    client_location: "Hayle",
-    tags: ["SURVEY", "FEATURED"],
-    pay_gbp: 520,
-    estimated_costs_gbp: 135,
-    distance_nm: 21.4,
-    flight_time_min: 14,
-    brief: "Hold 500 ft along the cliffs so the camera gets a steady strip. A landing spot is reserved at Godrevy car park if you need a break.",
-    wind: "290° 8 kt",
-    conditions: "Good",
-    payload: "Camera pod, 1 operator",
-    required_equipment: [],
-    required_category: ["piston_heli", "turbine_heli", "piston_single"],
-    legs: [
-      { name: "Newquay (EGHQ)", ...EGHQ, action: "Depart" },
-      { name: "St Agnes Head", lat: 50.3216, lon: -5.2308, action: "Start survey run" },
-      { name: "Portreath", lat: 50.2622, lon: -5.2918, action: "Hold 500 ft" },
-      { name: "Godrevy Point", lat: 50.2423, lon: -5.4004, action: "End survey run" },
-      { name: "Newquay (EGHQ)", ...EGHQ, action: "Land" },
-    ],
-  },
-  {
-    id: "job-2",
-    title: "Sunset tour over Bedruthan Steps",
-    client: "Atlantic Coast Tours",
-    client_location: "Newquay",
-    tags: ["SIGHTSEEING"],
-    pay_gbp: 310,
-    estimated_costs_gbp: 70,
-    distance_nm: 12.8,
-    flight_time_min: 10,
-    brief: "One passenger, smooth flying, a slow orbit over the steps for photos.",
-    wind: "270° 6 kt",
-    conditions: "Good",
-    payload: "1 passenger",
-    required_equipment: [],
-    required_category: ["piston_heli", "turbine_heli"],
-    legs: [
-      { name: "Newquay (EGHQ)", ...EGHQ, action: "Depart" },
-      { name: "Bedruthan Steps", lat: 50.4836, lon: -5.0314, action: "Orbit twice" },
-      { name: "Trevose Head", lat: 50.5487, lon: -5.0346, action: "Fly past" },
-      { name: "Newquay (EGHQ)", ...EGHQ, action: "Land" },
-    ],
-  },
-  {
-    id: "job-3",
-    title: "Lifeboat crew parts to St Mary's",
-    client: "Scilly Marine Services",
-    client_location: "St Mary's",
-    tags: ["CARGO", "URGENT"],
-    pay_gbp: 980,
-    estimated_costs_gbp: 260,
-    distance_nm: 56.2,
-    flight_time_min: 42,
-    brief: "A boxed pump for the lifeboat station. Long over-water leg: check your fuel before you go.",
-    wind: "250° 14 kt",
-    conditions: "Fair",
-    payload: "18 kg cargo",
-    required_equipment: [],
-    required_category: ["piston_heli", "turbine_heli", "piston_single", "piston_twin"],
-    legs: [
-      { name: "Newquay (EGHQ)", ...EGHQ, action: "Depart" },
-      { name: "Land's End (EGHC)", lat: 50.1028, lon: -5.6706, action: "Fuel stop" },
-      { name: "St Mary's (EGHE)", lat: 49.9133, lon: -6.2917, action: "Deliver cargo" },
-    ],
-  },
-  {
-    id: "job-4",
-    title: "Powerline patrol, Indian Queens to Bodmin",
-    client: "South West Grid",
-    client_location: "Bodmin",
-    tags: ["PATROL"],
-    pay_gbp: 640,
-    estimated_costs_gbp: 150,
-    distance_nm: 27.5,
-    flight_time_min: 22,
-    brief: "Follow the 132 kV line low and slow and note anything touching it.",
-    wind: "300° 10 kt",
-    conditions: "Good",
-    payload: "1 observer",
-    required_equipment: [],
-    required_category: ["piston_heli", "turbine_heli"],
-    legs: [
-      { name: "Newquay (EGHQ)", ...EGHQ, action: "Depart" },
-      { name: "Indian Queens substation", lat: 50.3969, lon: -4.9216, action: "Join the line" },
-      { name: "Bodmin (EGLA)", lat: 50.4997, lon: -4.6658, action: "Leave the line" },
-      { name: "Newquay (EGHQ)", ...EGHQ, action: "Land" },
-    ],
-  },
-  {
-    id: "job-5",
-    title: "Sling load: timber to Lanhydrock estate",
-    client: "Lanhydrock Estate",
-    client_location: "Bodmin",
-    tags: ["SLING"],
-    pay_gbp: 1250,
-    estimated_costs_gbp: 300,
-    distance_nm: 18.9,
-    flight_time_min: 30,
-    brief: "Six lifts of bridge timber into the woods. Needs a cargo hook.",
-    wind: "280° 7 kt",
-    conditions: "Good",
-    payload: "6 × 120 kg lifts",
-    required_equipment: ["Cargo hook"],
-    required_category: ["turbine_heli"],
-    legs: [
-      { name: "Newquay (EGHQ)", ...EGHQ, action: "Depart" },
-      { name: "Respryn timber yard", lat: 50.4503, lon: -4.6603, action: "Pick up" },
-      { name: "Lanhydrock woods", lat: 50.4419, lon: -4.6911, action: "Set down" },
-      { name: "Newquay (EGHQ)", ...EGHQ, action: "Land" },
-    ],
-  },
-];
 
 export const nextGoal: Goal = {
   title: "Get the 2-bay hangar",
   description: "Save up for the two-bay hangar to make room for a second aircraft.",
-  progress: 18450 / 25000,
   reward: "unlocks a 2nd bay",
 };
 export const GOAL_TARGET_GBP = 25000;
@@ -327,7 +115,7 @@ export const shopUpgrades = [
 ];
 
 export const shopServices = [
-  { name: "Top up fuel", price_gbp: 48, text: "Fill G-FRFD to full at Newquay." },
+  { name: "Top up fuel", price_gbp: 48, text: "Fill your aircraft to full at Newquay." },
   { name: "100-hour inspection", price_gbp: 1850, text: "Due in 37 hours. Takes the aircraft out for one day." },
   { name: "Wash and polish", price_gbp: 120, text: "Clients notice. A small boost to service standing." },
 ];

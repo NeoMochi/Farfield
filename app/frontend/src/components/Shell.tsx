@@ -1,5 +1,5 @@
 import type { LiveState } from "../api";
-import { company } from "../data/mock";
+import { useCareerCtx } from "../career";
 import { money, useAppSettings } from "../format";
 
 export const TABS = [
@@ -57,6 +57,8 @@ export function statusLook(live: LiveState): { tone: "good" | "warn" | "idle"; l
 export function TopBar({ live, onBadge }: { live: LiveState; onBadge: () => void }) {
   const { settings } = useAppSettings();
   const look = statusLook(live);
+  const { company } = useCareerCtx();
+  if (!company) return <header className="topbar" />;
   const hangar = company.hangar_size === 1 ? "Single-bay hangar" : `${company.hangar_size}-bay hangar`;
   return (
     <header className="topbar">

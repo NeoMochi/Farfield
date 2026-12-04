@@ -4,7 +4,7 @@ A career and jobs mode for X-Plane 12. Run a small aviation company, fly real jo
 
 The idea: the menu and career loop of Roblox's Flightworks, on top of X-Plane's flight model.
 
-> Status: milestone 1. The menu runs with fake career data, and live flight data comes from a built-in fake sim or from X-Plane 12.
+> Status: milestone 2. The core job loop works in Cornwall & Scilly with X-Plane's default R22 and C172: pick a job, fly it in X-Plane (or let the fake sim fly it), get paid. Live flight data comes from a built-in fake sim or from X-Plane 12.
 
 ## How to run
 
@@ -50,6 +50,28 @@ Press **E**, or click the badge, to open the **flight emulator**:
 
 The live strip on Home (and the Fleet screen) updates as the emulated flight moves. Number keys **1–8** switch tabs.
 
+### Flying a job
+
+Your company, Farfield Airwork, has one aircraft (G-FRFD) based at Newquay (EGHQ). Jobs are generated around Cornwall and the Isles of Scilly for whichever aircraft you have: sightseeing tours, survey and photo flights, passenger charters and light cargo.
+
+1. Open the **Jobs** tab (press **2**). Pick an offer on the left to see its route on the map, the pay, the estimated costs and the legs. Click **Accept job**.
+2. **In X-Plane**, start a flight at the job's first airport in the right aircraft. The job panel tells you which: for example *Newquay (EGHQ)* in the *Robinson R22 Beta II*. (Farfield can't load the aircraft for you yet; that comes with the plugin in milestone 4.) When you're on the ground there, the panel says **Ready**.
+3. **Take off.** The job starts. The panel and the map show the next leg, its distance and bearing (true). Fly over each waypoint (within about 0.7 nm) and land where it says land. Come to a stop to finish a landing.
+4. When you stop at the last leg, the **Job complete** screen shows your pay, landing bonus, fuel, running costs and landing fees, and how your reputation changed. The money goes on your balance.
+
+Good to know:
+
+- **Landings:** under 120 ft/min is *Butter* (+10% pay), under 240 *Smooth* (+5%), then *Firm*, *Hard* (−10%) and *Very hard* (−25%). 900 ft/min or more damages the aircraft and the job fails.
+- **A job fails** if you change aircraft or reload the flight (the aircraft jumps) in the middle of it.
+- **Cancelling** is free before take-off. After take-off it costs 20% of the pay plus what you've flown, and a bit of reputation.
+- **Charters and cargo are one way:** afterwards your aircraft is at the destination, and the new offers start from there (there's always one back to Newquay).
+- **Pausing X-Plane** stops the job clock.
+- **Change aircraft:** **Settings › Career › Your aircraft** swaps G-FRFD between the R22, the C172 and the C172 G1000 (the real fleet arrives in milestone 3). **New career** starts again from scratch.
+- The career is saved in `saves/career.json` after every change, so money, reputation and an active job survive a restart.
+- The map background needs an internet connection; the routes and airports show without it.
+
+**Try it without X-Plane:** with the fake sim on, accept a job and click **Let the fake sim fly it** (or press **E** and choose **Fly the job**). Set the speed to **20×** in the emulator to watch a whole job in a couple of minutes.
+
 ### Testing with X-Plane 12 under Proton
 
 You need X-Plane **12.1.1 or newer**, since that's when the web API was added. It's built into X-Plane, so there's nothing to install inside the sim.
@@ -92,9 +114,9 @@ Development mode: the UI opens at http://localhost:5173 and reloads as you edit 
 ./run.sh test
 ```
 
-Runs the backend tests (X-Plane client parsing and reconnects, fake sim, API).
+Runs the backend tests (X-Plane client parsing and reconnects, fake sim, job generation and tracking, API).
 
-Settings are saved in `app/backend/settings.local.json`. Delete that file to reset them.
+Settings are saved in `app/backend/settings.local.json`. Delete that file to reset them. The career is saved in `saves/career.json`; delete it (or use **Settings › Career › New career**) to start over.
 
 ## How it fits together
 
@@ -115,8 +137,8 @@ Settings are saved in `app/backend/settings.local.json`. Delete that file to res
 
 ## Build order
 
-1. Connection test: read position, aircraft and fuel from X-Plane's web API and show them in a basic UI
-2. Core job loop in one region with default aircraft
+1. Connection test: read position, aircraft and fuel from X-Plane's web API and show them in a basic UI ✓
+2. Core job loop in one region with default aircraft ✓ (Cornwall & Scilly, R22 and C172)
 3. Fleet, hangar and save data
 4. Plugin: Fly button and flight plans into the Garmin (after switching to native Linux X-Plane 12)
 5. Own helicopters, then the Thranda DGS integration and upgrades

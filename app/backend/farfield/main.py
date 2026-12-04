@@ -127,7 +127,9 @@ def create_app(store: SettingsStore | None = None, hub: SimHub | None = None, ca
 
     @app.post("/api/jobs/{job_id}/accept")
     async def accept_job(job_id: str) -> ActiveJob:
-        return career_call(career.accept, job_id)
+        out = career_call(career.accept, job_id)
+        hub.job_accepted()
+        return out
 
     @app.post("/api/jobs/active/cancel")
     async def cancel_job() -> JobResult | None:

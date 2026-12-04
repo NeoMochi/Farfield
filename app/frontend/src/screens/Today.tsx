@@ -1,3 +1,4 @@
+import { minutes, useCareerCtx } from "../career";
 import { Bar, Eyebrow, JobTag } from "../components/ui";
 import { today } from "../data/mock";
 import { money, useAppSettings, useToast } from "../format";
@@ -5,8 +6,10 @@ import { money, useAppSettings, useToast } from "../format";
 export function Today() {
   const { settings } = useAppSettings();
   const toast = useToast();
-  const soon = () => toast("Daily jobs arrive in milestone 2.");
+  const { active, career } = useCareerCtx();
+  const soon = () => toast("Daily contracts and events come later. Pick a job on the Jobs tab for now.");
   const s = today.standing;
+  const recent = career?.history.slice(0, 5) ?? [];
 
   return (
     <div className="tab-layout">
@@ -17,6 +20,50 @@ export function Today() {
           <div className="muted" style={{ fontSize: 13 }}>
             {today.subline}
           </div>
+        </section>
+
+        <section className="panel pad stack g10" aria-label="Your job">
+          <div className="row between">
+            <Eyebrow small>{active ? "Active job" : "Your job"}</Eyebrow>
+            {active && <Eyebrow small>{active.stage === "flying" ? `Leg ${active.next_leg} of ${active.job.legs.length - 1}` : "Not started"}</Eyebrow>}
+          </div>
+          {active ? (
+            <>
+              <div className="row between g12">
+                <div className="card-title">{active.job.title}</div>
+                <a href="#jobs" className="btn sm" style={{ textDecoration: "none" }}>
+                  Open
+                </a>
+              </div>
+              <div className="lead" style={{ fontSize: 13 }}>
+                {active.message}
+              </div>
+              <Bar value={active.stage === "flying" ? (active.next_leg - 1) / (active.job.legs.length - 1) : 0} tone="good" />
+            </>
+          ) : (
+            <div className="row between g12">
+              <div className="lead" style={{ fontSize: 13 }}>
+                No job on right now.
+              </div>
+              <a href="#jobs" className="btn sm" style={{ textDecoration: "none" }}>
+                Find a job
+              </a>
+            </div>
+          )}
+          {recent.length > 0 && (
+            <div className="stack g6" style={{ marginTop: 4 }}>
+              <Eyebrow small>Recent jobs</Eyebrow>
+              {recent.map((r) => (
+                <div key={r.job_id + r.finished_at} className="row between g12 num" style={{ fontSize: 12 }}>
+                  <span className="grow" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {r.outcome === "completed" ? "✓" : "✗"} {r.title}
+                  </span>
+                  <span className="muted">{minutes(r.flight_time_min)}</span>
+                  <span className={r.net_gbp >= 0 ? "good-text" : "bad-text"}>{money(r.net_gbp, settings.currency, { signed: true })}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="panel pad stack g12" aria-label="Your standing">

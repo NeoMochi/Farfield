@@ -269,11 +269,11 @@ def test_fake_sim_flies_every_offer_end_to_end(tmp_path, type_id):
         c.reset(type_id)
         c.data.offers = [job]
         c.accept(job.id)
-        sim = FakeSim()
+        sim = FakeSim(time_scale=20)  # the emulator's fastest speed: 2 sim seconds a step
         sim.fly_route(job.legs, TYPES[type_id])
-        for _ in range(20000):
-            sim.step(0.5)
-            c.update(sim.flight(), 0.5)
+        for _ in range(10000):
+            sim.step(0.1)
+            c.update(sim.flight(), 2.0)
             if c.active is None:
                 break
         r = c.data.last_result

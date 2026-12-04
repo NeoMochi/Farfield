@@ -63,6 +63,13 @@ class SimHub:
             self._publish(status, sim.flight(), 0.0 if sim.paused else dt * sim.time_scale)
             await asyncio.sleep(dt)
 
+    def job_accepted(self) -> None:
+        """With the fake sim on, park it at the new job's start, ready to go."""
+        active = self.career.active if self.career else None
+        if self.fake and active and self.career:
+            self.fake.fly_route(active.job.legs, self.career.aircraft_type, hold=True)
+            self._publish(self.state.sim, self.fake.flight(), 0.0)
+
     def sync_aircraft(self) -> None:
         """The company's aircraft changed: make the fake sim pretend to be it."""
         if self.fake and self.career:
@@ -110,7 +117,10 @@ class SimHub:
             active = self.career.active if self.career else None
             if active is None:
                 raise ValueError("There's no active job to fly. Accept one on the Jobs tab first.")
-            sim.fly_route(active.job.legs, self.career.aircraft_type)  # type: ignore[union-attr]
+            if sim.mode == "job" and sim.phase == "job_hold" and sim.route == active.job.legs:
+                sim.go()
+            else:
+                sim.fly_route(active.job.legs, self.career.aircraft_type)  # type: ignore[union-attr]
         elif a == "set":
             sim.set_mode("manual")
             if cmd.agl_ft is not None:
