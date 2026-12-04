@@ -1,14 +1,16 @@
 // The jobs map: airports, landmarks, job routes and where the aircraft is now.
 //
-// Uses Leaflet with CARTO's dark map tiles (OpenStreetMap data). Without an
-// internet connection the tiles don't load, but routes and places still show.
+// Uses Leaflet with OpenStreetMap's standard tiles (no API key needed),
+// darkened with a CSS filter to fit the app (see .job-map in styles.css).
+// Without an internet connection the tiles don't load, but routes and places
+// still show.
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef } from "react";
 import type { FlightData, Job, Leg, MapPlace } from "../api";
 
-const TILES = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || undefined;
 
@@ -38,7 +40,7 @@ export function JobMap({
   useEffect(() => {
     if (!el.current) return;
     const m = L.map(el.current, { zoomControl: true, attributionControl: true, zoomSnap: 0.25 }).setView([50.3, -5.2], 9);
-    L.tileLayer(TILES, { attribution: ATTRIBUTION, subdomains: "abcd", maxZoom: 18 }).addTo(m);
+    L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 18 }).addTo(m);
     layers.current = L.layerGroup().addTo(m);
     map.current = m;
     const ro = new ResizeObserver(() => m.invalidateSize());

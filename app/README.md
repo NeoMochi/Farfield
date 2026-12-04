@@ -30,6 +30,6 @@ X-Plane 12  <-- web API (REST + WebSocket) -->  backend (Python, FastAPI)  <-- H
 - `src/screens/`: one file per tab.
 - `src/components/`: top bar, nav, live strip, flight emulator, small UI pieces.
 - `src/career.tsx`: the career (company, fleet, jobs) shared by every screen.
-- `src/components/JobMap.tsx`: the jobs map (Leaflet with CARTO dark tiles).
+- `src/components/JobMap.tsx`: the jobs map (Leaflet with OpenStreetMap tiles, darkened in CSS).
 - `src/data/mock.ts`: fake data for screens that aren't built yet (Today extras, Hangar, Shop, Pilot).
 - `src/styles.css`: every colour is a CSS variable at the top.

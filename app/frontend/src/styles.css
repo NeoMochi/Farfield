@@ -281,6 +281,8 @@ button.badge:hover { border-color: var(--border-strong); }
 .map-col { padding: 0; overflow: hidden; align-self: stretch; display: flex; flex-direction: column; min-height: 420px; }
 .job-map { flex: 1; min-height: 420px; border-radius: var(--radius-lg); background: var(--bg-mid); }
 .job-map.leaflet-container { font-family: var(--font); background: var(--bg-mid); }
+/* OpenStreetMap's tiles are light: turn them into a dark map. */
+.job-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.8) contrast(0.85) saturate(0.5); }
 .leaflet-control-attribution { background: rgba(15, 22, 29, 0.75) !important; color: var(--muted) !important; font-size: 10px; }
 .leaflet-control-attribution a { color: var(--text-soft) !important; }
 .leaflet-bar a, .leaflet-bar a:hover { background: var(--panel-solid); color: var(--text); border-color: var(--border); }
