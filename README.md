@@ -91,7 +91,6 @@ First region: **Cornwall & Scilly**, flying from **Newquay (EGHQ)**, with the de
 
 ### Milestone 4: the X-Plane plugin
 
-- [ ] Switch to native Linux X-Plane 12
 - [ ] XPPython3 plugin that talks to the career app
 - [ ] Fly button: load aircraft, variant and livery where it's parked
 - [ ] Set fuel and payload from the job
