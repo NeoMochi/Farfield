@@ -1,10 +1,209 @@
 # Farfield
 
-A career and jobs mode for X-Plane 12. Run a small aviation company, fly real jobs and grow from one aircraft in a one-bay hangar to a mixed fleet of helicopters, small planes, bush and regional turboprops, and business jets.
+**A career and jobs mode for X-Plane 12.** Start a small aviation company with one aircraft in a one-bay hangar, take real jobs around a real region, earn money and reputation, and grow into a mixed fleet of helicopters, small planes, bush and regional turboprops, and business jets.
 
-The idea: the menu and career loop of Roblox's Flightworks, on top of X-Plane's flight model.
+The idea is the menu and career loop of Roblox's Flightworks, on top of X-Plane's flight model. X-Plane 12 has no career mode of its own, and the add-ons that exist are either rescue-only, fixed-wing airline managers, or Windows-only. Farfield aims to be casual but realistic: one menu for jobs, fleet, hangar, licences and logbook, and the actual flying done in X-Plane.
 
-> Status: milestone 2. The core job loop works in Cornwall & Scilly with X-Plane's default R22 and C172: pick a job, fly it in X-Plane (or let the fake sim fly it), get paid. Live flight data comes from a built-in fake sim or from X-Plane 12.
+> **Status (December 2026):** milestones 1 and 2 are built. The career app reads live flight data from X-Plane 12 (or from a built-in fake sim), and the core job loop works in Cornwall & Scilly with X-Plane's default R22 and C172: pick a job, fly it, get paid. Jump to [How to run](#how-to-run) to try it, and [Flying a job](#flying-a-job) for how jobs work.
+
+## Contents
+
+- [What you'll be able to do](#what-youll-be-able-to-do)
+- [How it fits together](#how-it-fits-together)
+- [Roadmap](#roadmap)
+- [Aircraft and career ladder](#aircraft-and-career-ladder)
+- [Regions and bases](#regions-and-bases)
+- [Bush and northern ops](#bush-and-northern-ops)
+- [Saving, failures and maintenance](#saving-failures-and-maintenance)
+- [Open questions](#open-questions)
+- [How to run](#how-to-run)
+
+## What you'll be able to do
+
+- **Pick up jobs:** sightseeing, survey and photo flights, passengers and charter, cargo, sling loads, medevac, search and rescue, skydiving drops and bush freight. Each job shows its pay, estimated costs, distance, wind and route legs before you accept it.
+- **Fly them in X-Plane:** Farfield follows the flight live, ticks off each leg as you take off and land, checks you're in the right aircraft, and pays out at the end with a result screen (fuel used, flight time, landing quality).
+- **Run a company:** money in a real currency (GBP by default, changeable in Settings), reputation with local clients, and a hangar that grows from one bay to two bays to a full maintenance hangar.
+- **Build a fleet:** buy and sell aircraft. Each one keeps its fuel, hours, condition and position between flights, so where you leave it is where you'll find it.
+- **Climb a career ladder:** licences, type ratings and checkrides unlock bigger aircraft and better-paying work.
+- **Press Fly:** one button loads the right aircraft, variant and livery where it's parked, with fuel and payload set and the job's route already in the Garmin.
+- **Upgrade the real aircraft:** avionics (steam gauges to glass), cargo hook, hoist, floats, skis, tundra tyres and gravel kit. Upgrades change the aircraft you actually fly, and equipment unlocks job types: no hook, no sling jobs.
+- **Use your own liveries:** picked from whatever is installed in each aircraft's liveries folder. Nothing to buy.
+- **Go bush flying:** rough gravel and dirt strips, runway limits, cold-weather costs and seasonal ice runways.
+- **Start anywhere:** eight hand-picked starting regions, an anywhere mode, and extra bases as the company grows.
+
+## How it fits together
+
+- **Career app** (`app/`): a separate UI with the menu, jobs, money, fleet, hangar, licences, logbook and save data. A Python (FastAPI) backend with a React frontend. It runs natively on Linux and can sit in its own window, a browser, a second screen or a tablet.
+- **Link to X-Plane, now:** X-Plane 12's built-in local web API (12.1.1 or newer). It works with the Windows build under Proton, because Proton shares `localhost` with Linux, and needs nothing installed inside X-Plane. It's enough to read position, aircraft, fuel and on-ground state, and to track jobs.
+- **Link to X-Plane, later** (`plugin/`): a small XPPython3 plugin for what the web API can't do: loading aircraft, variant and livery, setting fuel and payload, writing flight plans into the Garmin, and putting an aircraft back where it was saved. This comes after the switch to native Linux X-Plane 12.
+- **Fake sim:** a built-in pretend flight (and a pretend X-Plane web API) so everything can be built and tested without X-Plane running.
+- The career app stays the same either way; only the link to X-Plane changes.
+
+Target platform is CachyOS (Arch-based Linux) with X-Plane 12 running as the Windows build under Proton for now, and the native Linux build later.
+
+## Roadmap
+
+Seven milestones. The live task tracker is kept in Notion; this is a snapshot of it.
+
+### ✅ Milestone 1: connection test and Home screen (done)
+
+- [x] Python backend and one-command start (`./run.sh`, plus `dev`, `test`, `fake-xplane`, `--fake` and `--xplane`)
+- [x] X-Plane web API client: WebSocket with a REST fallback, auto-reconnect every 3 seconds, and clear "Not connected" and "no flight loaded" states. All 14 datarefs checked against X-Plane's official list.
+- [x] Fake sim: a scripted R22 flight at Newquay, plus a manual mode
+- [x] Pretend X-Plane web API for testing without the sim
+- [x] Home screen: next job, current goal, fleet tile and live flight strip
+- [x] Jobs, Today, Fleet, Hangar, Shop and Pilot tabs with sample data
+- [x] Settings: fake sim on or off, X-Plane address, units and currency
+- [x] Flight emulator panel (press **E**)
+- [x] Backend tests and run instructions
+- [x] Tested against real X-Plane 12 under Proton
+- [x] Commit `package-lock.json`
+
+### 🛠️ Milestone 2: core job loop in one region (built, testing with X-Plane)
+
+First region: **Cornwall & Scilly**, flying from **Newquay (EGHQ)**, with the default aircraft.
+
+- [x] Pick the first region and starter base
+- [x] Airport and landing-site data for the region: runway length, surface and helipads, from OurAirports (reading X-Plane's own airport data comes with anywhere mode)
+- [x] Default aircraft list with categories and equipment (R22, C172 steam and C172 G1000), matched to the loaded aircraft
+- [x] Job generator for the starter job types: sightseeing, survey and photo, passenger charter and light cargo, each with pay, costs, distance, legs and the aircraft type or equipment it needs
+- [x] Replace the sample jobs in the app with real generated jobs
+- [x] Jobs map showing jobs and their route legs
+- [x] Accept a job and show it as active on Home and in the Today tab
+- [x] Track a job in flight from position, on-ground and paused state: legs, take-off and landing
+- [x] Check the right aircraft is loaded for the job
+- [x] Complete a job: pay, costs, and a result screen with fuel used, flight time and landing quality
+- [x] Company money and reputation update after each job
+- [x] Cancel or fail a job
+- [x] The fake sim can fly a generated job end to end
+- [x] Tests for job generation and job tracking
+- [x] Update this README for the job loop
+
+### Milestone 3: fleet, hangar and career save
+
+- [ ] Career save: automatic after every job and on quit
+- [ ] Aircraft keep fuel, hours, condition and position between flights
+- [ ] Multi-leg jobs resume mid-way
+- [ ] Hangar upgrades: one bay, two bays, maintenance hangar
+- [ ] Buy and sell aircraft; fleet slots
+- [ ] Bring an aircraft home from away for a fee
+- [ ] Goals with progress (for example, "get the two-bay hangar")
+
+### Milestone 4: the X-Plane plugin
+
+- [ ] XPPython3 plugin that talks to the career app
+- [ ] Fly button: load aircraft, variant and livery where it's parked
+- [ ] Set fuel and payload from the job
+- [ ] Write job flight plans into the Garmin as named waypoints (430/530-style units and the G1000; custom GPS add-ons case by case)
+- [ ] Restore an aircraft's saved position
+- [ ] Liveries picked from each aircraft's installed liveries
+
+### Milestone 5: aircraft integrations and upgrades
+
+- [ ] CowanSim helicopters (206B3, 500E, L3, H125, EC130B4); one integration may cover several
+- [ ] Thranda DGS range (PC-6, Grand Caravan, PC-12), which share the ThrandaPad options app
+- [ ] AFL products and other aircraft that ship avionics as separate variants
+- [ ] Upgrades that change the real aircraft: avionics, hook, hoist, floats, skis, tundra tyres, gravel kit
+- [ ] More job types: sling loads, medevac, SAR, skydiving and bush freight
+
+### Milestone 6: licences, failures and maintenance
+
+- [ ] Licences and type ratings career ladder
+- [ ] Checkrides, which can trigger failures (for example, an engine failure for an autorotation)
+- [ ] Failures using X-Plane's own failure system: wear-based, plus damage from how you fly. Difficulty off, realistic or hard.
+- [ ] Scheduled maintenance and repairs (for example, 100-hour checks that take the aircraft out of service)
+- [ ] Logbook
+
+### Milestone 7: more regions and bush ops
+
+- [ ] More starting regions and bases (see the table below)
+- [ ] New company setup: region, operator type, easy or hard start
+- [ ] Bush and northern ops: runway limits, rough strips, cold-weather costs
+- [ ] Anywhere mode
+- [ ] Expansion bases
+
+## Aircraft and career ladder
+
+Farfield starts with X-Plane's free default aircraft and works up through add-ons.
+
+| Tier | Helicopters | Planes | Typical jobs |
+| --- | --- | --- | --- |
+| Start | Default R22 | Default C172 (steam, then G1000) | Training, first cheap jobs |
+| Step up | CowanSim 206B3, 500E | Seneca I → Seneca II, PA46 | Sightseeing, photo, survey, private charter |
+| Utility / bush | CowanSim L3, H125, EC130B4 | PA31-350, PC-6, Short SC7 Skyvan, Grand Caravan, DHC-6 Twin Otter | Sling loads, lodge transfers, short strips, skydiving, cargo, floats |
+| Twin / turboprop | AW109 | PC-12 | Medevac, VIP and premium charter |
+| Top | AW139 | Saab 340, AN-24, DHC-4 Caribou (C-7A), default Citation X | Offshore, SAR, group charter, freight, heavy STOL cargo, jet charter |
+
+Integration order:
+
+1. **Default Laminar aircraft.** Free, and the C172 steam and G1000 pair is a ready-made avionics upgrade.
+2. **Helicopters.** CowanSim models may share enough setup that one integration covers several.
+3. **Thranda DGS range.** They share the ThrandaPad options app, so one integration could cover many aircraft.
+4. **AFL products** and anything that ships avionics as separate variants.
+
+Possible later additions: Aerobask Phenom 300 (bizjet tier), DHC-5 Buffalo, a DC-3.
+
+## Regions and bases
+
+A new company picks a region and a base. Every starter base needs a decent runway, room for helicopters and space for the hangar to grow.
+
+| Region | Starter base | Flavour |
+| --- | --- | --- |
+| **Cornwall & Scilly** (first) | Newquay (EGHQ) | Island hops, coastal tours, survey, offshore heli work |
+| Scottish Highlands & Islands | Inverness (EGPE) | Short island strips, Barra beach, mountain rescue |
+| Canadian North | Yellowknife (CYZF) | Gravel strips, remote cargo, cold ops |
+| Alaska | Merrill Field (PAMR) | Bush strips, floats (Lake Hood later), lodges, mail runs |
+| Nordic | Bergen Flesland (ENBR) | Fjords, offshore heli hub, islands, medevac, seaplanes |
+| Swiss / French Alps | Sion (LSGS) | Sling loads, altiports, mountain rescue |
+| Caribbean | St Maarten (TNCM) | Short hot-weather strips, island charter, St Barths |
+| Papua New Guinea | Mount Hagen (AYMH) | Sloped dirt strips, mountains |
+
+- **Start options:** helicopter, plane or mixed operator; an easy start (cash and a paid-off aircraft) or a hard one (a loan and a tired aircraft).
+- **Anywhere mode:** any airport that passes the same runway, surface and helipad checks.
+- **Expansion:** open more bases later. Smaller fields such as Land's End (EGHC) and Oban work as hard-mode starts or expansions.
+
+## Bush and northern ops
+
+An Ice Pilots-style side to the game: bigger aircraft into small, often gravel or dirt strips. X-Plane's airport data records each runway's surface, so jobs can pick rough strips on purpose.
+
+- **Runway limits:** strip length and surface are checked against the aircraft and its load. Too heavy means offloading or declining.
+- **Gear upgrades** (gravel kit, tundra tyres, skis, floats) unlock unpaved, snow and water jobs.
+- **Rough strips** wear aircraft faster and raise maintenance costs, but pay more.
+- **Cold-weather ops:** de-icing and preheat costs, fuel not available at every strip, seasonal ice runways.
+- **Cargo:** fuel drums, mining equipment, groceries for remote communities, bad-weather medevac.
+
+## Saving, failures and maintenance
+
+**Career save**, automatic after every job and when you quit:
+
+- Company: money, reputation, hangar, licences and type ratings.
+- Each aircraft: position (latitude, longitude, heading, and the airport or landing site), fuel, payload, hours, condition, damage and active failures.
+- Jobs in progress: which legs are done, so multi-leg jobs resume mid-way.
+- When you press Fly, the aircraft loads where you left it, in the same state. One left away from base can be flown home or brought back for a fee.
+- Reading position already works through the web API; putting the aircraft back needs the plugin.
+
+**Failures:**
+
+- Built on X-Plane's own failure system.
+- Wear-based: the risk rises with hours since the last maintenance.
+- Damage from flying: hard landings, overspeed, overtorque, rotor overspeed and hot starts carry over until repaired.
+- Checkrides can trigger failures on purpose.
+- Difficulty: off, realistic or hard.
+- Some add-ons ignore X-Plane's failures, so support varies by aircraft.
+
+**Maintenance:**
+
+- Scheduled checks (such as 100-hour inspections) cost money and take the aircraft out of service.
+- Skipping checks raises the failure risk; repairs cost money and time.
+
+## Open questions
+
+- [x] Which region is built first: Cornwall or Nordic? **Cornwall & Scilly**, decided 4 December 2026.
+- [ ] Launch with two or three polished regions, or include anywhere mode from day one?
+- [ ] Can Thranda's aircraft options be set from outside the ThrandaPad?
+- [ ] Which AFL products are owned?
+
+More detail on every decision is in [`docs/design.md`](docs/design.md), and the brief for the first build is in [`docs/app-brief.md`](docs/app-brief.md).
 
 ## How to run
 
@@ -118,31 +317,3 @@ Runs the backend tests (X-Plane client parsing and reconnects, fake sim, job gen
 
 Settings are saved in `app/backend/settings.local.json`. Delete that file to reset them. The career is saved in `saves/career.json`; delete it (or use **Settings › Career › New career**) to start over.
 
-## How it fits together
-
-- **Career app** (`app/`): a separate UI with the menu, jobs, money, fleet, hangar, licences, logbook and save data. Runs natively on Linux, in its own window, a browser, a second screen or a tablet.
-- **Link to X-Plane, now:** X-Plane 12's built-in local web API. Works with the Windows build under Proton, and needs nothing installed inside X-Plane.
-- **Link to X-Plane, later** (`plugin/`): a small XPPython3 plugin for loading aircraft, variants and liveries, setting fuel and payload, and writing flight plans into the Garmin.
-
-## Planned features
-
-- Jobs: sightseeing, survey, photo, charter, cargo, sling loads, medevac, SAR, skydiving drops, bush freight
-- Company: credits, upgradable hangar, reputation, persistent fleet (fuel, hours, condition)
-- Licences, type ratings and checkrides
-- One-click "Fly" that loads the right aircraft, livery, fuel and flight plan
-- Upgrades that change the real aircraft: avionics, hook, hoist, floats, skis, tundra tyres, gravel kit
-- Liveries picked from whatever is installed
-- Bush and northern ops: gravel strips, runway limits, cold-weather costs
-- Starting regions: Cornwall & Scilly, Scottish Highlands, Canadian North, Alaska, Nordic, Alps, Caribbean, Papua New Guinea, plus anywhere mode
-
-## Build order
-
-1. Connection test: read position, aircraft and fuel from X-Plane's web API and show them in a basic UI ✓
-2. Core job loop in one region with default aircraft ✓ (Cornwall & Scilly, R22 and C172)
-3. Fleet, hangar and save data
-4. Plugin: Fly button and flight plans into the Garmin (after switching to native Linux X-Plane 12)
-5. Own helicopters, then the Thranda DGS integration and upgrades
-6. Licences, type ratings and checkrides
-7. More regions, bush ops, anywhere mode, expansion bases
-
-See `docs/design.md` for more.
